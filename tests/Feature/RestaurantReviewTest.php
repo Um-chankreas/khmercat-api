@@ -125,6 +125,22 @@ class RestaurantReviewTest extends TestCase
         $this->assertNotNull($review->video_review_id);
     }
 
+    public function test_video_without_rating_is_tagged_not_a_review(): void
+    {
+        Queue::fake();
+
+        $this->post('/api/reviews/upload', [
+            'video' => UploadedFile::fake()->create('clip.mp4', 100, 'video/mp4'),
+            'restaurant_id' => $this->restaurant->id,
+            'caption' => 'Quick visit',
+        ], $this->as($this->alice))
+            ->assertOk()
+            ->assertJsonPath('data.type', VideoReview::TYPE_TAGGED)
+            ->assertJsonPath('data.rating', null);
+
+        $this->assertSame(0, RestaurantReview::count());
+    }
+
     public function test_likes_and_owner_reply(): void
     {
         $id = $this->postJson($this->url(), ['rating' => 4, 'comment' => 'Nice'], $this->as($this->alice))

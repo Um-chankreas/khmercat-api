@@ -104,14 +104,15 @@ class ProcessRestaurantVideo implements ShouldQueue
      */
     private function notifyFollowersOfNewReview(): void
     {
-        if ($this->videoReview->type === VideoReview::TYPE_REVIEW) {
+        if (in_array($this->videoReview->type, [VideoReview::TYPE_REVIEW, VideoReview::TYPE_TAGGED], true)) {
             $uploader = $this->videoReview->user;
+            $isReview = $this->videoReview->type === VideoReview::TYPE_REVIEW;
 
             foreach ($uploader->followerUsers() as $follower) {
                 SendPushNotificationJob::dispatch(
                     $follower,
-                    'New review',
-                    "{$uploader->name} posted a new review.",
+                    $isReview ? 'New review' : 'New video',
+                    $isReview ? "{$uploader->name} posted a new review." : "{$uploader->name} posted a new video.",
                     ['type' => 'new_review_video', 'video_id' => (string) $this->videoReview->id]
                 );
             }

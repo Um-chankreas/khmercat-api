@@ -45,6 +45,12 @@ class VideoReview extends Model
 
     public const TYPE_RESTAURANT_POST = 'restaurant_post';
 
+    /**
+     * A normal user's video that tags a restaurant without a star rating:
+     * shown on its Tagged tab, never counted towards its rating or reviews.
+     */
+    public const TYPE_TAGGED = 'tagged';
+
     /** A restaurant's holiday poster in the feed (an image, no video). */
     public const TYPE_HOLIDAY_POSTER = 'holiday_poster';
 

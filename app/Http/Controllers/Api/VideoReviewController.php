@@ -200,7 +200,9 @@ class VideoReviewController extends Controller
     }
 
     /**
-     * A normal user uploads a review video for a restaurant they select.
+     * A normal user uploads a video for a restaurant they select. With a
+     * rating it's a review (and their review on its Reviews tab); without
+     * one it's only tagged, and shows on the restaurant's Tagged tab.
      */
     public function uploadReview(Request $request)
     {
@@ -209,10 +211,16 @@ class VideoReviewController extends Controller
             'caption' => 'nullable|string|max:500',
             'hashtags' => 'nullable|string|max:500',
             'restaurant_id' => 'required|integer|exists:restaurants,id',
-            'rating' => 'required|integer|min:1|max:5',
+            'rating' => 'nullable|integer|min:1|max:5',
         ]);
 
-        return $this->handleUpload($request, $request->integer('restaurant_id'), VideoReview::TYPE_REVIEW, $request->integer('rating'));
+        $restaurantId = $request->integer('restaurant_id');
+
+        if (! $request->filled('rating')) {
+            return $this->handleUpload($request, $restaurantId, VideoReview::TYPE_TAGGED);
+        }
+
+        return $this->handleUpload($request, $restaurantId, VideoReview::TYPE_REVIEW, $request->integer('rating'));
     }
 
     /**
